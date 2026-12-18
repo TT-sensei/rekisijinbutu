@@ -2721,7 +2721,11 @@ function openWordModal(wordId){
   const eraIds=[...new Set([w.eraId,...(w.eras||[])])];
   fillChips(document.getElementById('word-modal-eras'),
     eraIds.map(id=>HISTORY_ERAS.find(e=>e.id===id)).filter(Boolean).map(eraChip),'関連する時代は準備中です。');
-  const related=WORDS.filter(x=>x.id!==w.id&&(x.eraId===w.eraId||x.theme===w.theme)).slice(0,6);
+  const relatedIds=[...(w.related||[]),...WORDS.filter(x=>(x.related||[]).includes(w.id)).map(x=>x.id)];
+  const related=[...new Set(relatedIds)].map(id=>WORDS.find(x=>x.id===id)).filter(Boolean);
+  for(const x of WORDS){if(related.length>=6)break;if(x.id!==w.id&&x.eraId===w.eraId&&!related.includes(x))related.push(x);}
+  for(const x of WORDS){if(related.length>=6)break;if(x.id!==w.id&&x.theme===w.theme&&!related.includes(x))related.push(x);}
+  related.splice(6);
   fillChips(document.getElementById('word-modal-related'),related.map(wordChip),'つながることばは準備中です。');
   document.getElementById('word-modal-bg').classList.add('show');
   if(document.getElementById('words-screen').classList.contains('active'))buildWords();
@@ -2737,7 +2741,7 @@ function buildBadges(){
   const wordsDone=(save.researchedWords||[]).filter(id=>WORDS.some(w=>w.id===id)).length;
   const defs=[
     {label:'🔍 人物調査バッジ',done:peopleDone,total:PEOPLE.length,steps:[10,25,44]},
-    {label:'🗂️ 探偵ファイルバッジ',done:wordsDone,total:WORDS.length,steps:[10,30,WORDS.length].filter((v,i,a)=>v>0&&a.indexOf(v)===i)}
+    {label:'🗂️ 探偵ファイルバッジ',done:wordsDone,total:WORDS.length,steps:[10,30,60,WORDS.length].filter((v,i,a)=>v>0&&a.indexOf(v)===i)}
   ];
   defs.forEach(d=>{
     const earned=d.steps.filter(step=>d.done>=step);
