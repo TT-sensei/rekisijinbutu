@@ -10,6 +10,8 @@
 <script src="eras.js"></script>
 <script src="eraQuestions.js"></script>
 <script src="personExplanations.js"></script>
+<script src="history-order/dates.js"></script>
+<script src="words.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;700;800&family=M+PLUS+Rounded+1c:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -1257,6 +1259,51 @@ html{font-size:17px}
   font-size:max(0.74rem,1em);
 }
 
+
+/* つながり・テーマ・探偵ファイル */
+.screen:not(.active){display:none!important}
+#mode-screen{margin:0 auto;background:var(--bg)}
+#theme-screen,#words-screen{padding:clamp(16px,2.5vw,28px) clamp(14px,2.4vw,26px) 30px}
+.mode-card:nth-child(3){border-top:5px solid #8c3b2f}.mode-card:nth-child(3)::after{color:#8c3b2f}
+.mode-card:nth-child(4){border-top:5px solid #23395b}.mode-card:nth-child(4)::after{color:#23395b}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.link-chip{min-height:44px;padding:9px 14px;border-radius:999px;border:1.5px solid #b9a67f;background:#fffaf0;color:#2f2a24;font:inherit;font-weight:700;cursor:pointer}
+.link-chip:hover,.link-chip:focus-visible{border-color:#8c3b2f;background:#f3ead8}
+.link-chip small{color:#655d51;font-weight:400}
+.chip-label{font-weight:900;color:#23395b;margin-top:14px}
+.search-box{width:100%;min-height:52px;padding:12px 16px;border:2px solid #b9a67f;border-radius:12px;background:#fffdf7;color:#2f2a24;font:inherit;font-size:1rem;margin:12px 0}
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:18px}
+.theme-card{text-align:left;background:#fffdf7;border:1.5px solid #c9b995;border-top:5px solid #8c3b2f;border-radius:12px;padding:20px;font:inherit;color:#2f2a24;cursor:pointer;min-height:140px;box-shadow:0 4px 14px rgba(63,49,29,.07)}
+.theme-card:hover,.theme-card:focus-visible{border-color:#8c3b2f;transform:translateY(-2px)}
+.theme-name{font-family:var(--font-title);font-size:1.3rem;font-weight:800;color:#23395b}
+.theme-desc{color:#655d51;line-height:1.6;margin-top:6px}
+.era-memo{grid-column:1/-1;background:#f8f1e1;border-left:5px solid #b18b39;border-radius:8px;padding:12px 16px;line-height:1.7;color:#403a32}
+.era-memo strong{color:#8c3b2f}
+.history-people{margin-top:12px}
+.word-tools{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.word-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:14px}
+.word-card{position:relative;text-align:left;background:linear-gradient(180deg,#fff8e6 0 34px,#fffdf7 34px);border:1.5px solid #c9b995;border-radius:6px 14px 10px 10px;padding:44px 16px 16px;font:inherit;color:#2f2a24;cursor:pointer;min-height:150px;box-shadow:0 4px 14px rgba(63,49,29,.08)}
+.word-card:hover,.word-card:focus-visible{border-color:#23395b;transform:translateY(-2px)}
+.word-tab{position:absolute;top:0;left:14px;background:#23395b;color:#fffdf7;padding:5px 12px;border-radius:0 0 8px 8px;font-size:.78rem;font-weight:900}
+.word-name{font-family:var(--font-title);font-size:1.35rem;font-weight:800;color:#23395b;line-height:1.35}
+.word-kana{color:#655d51;margin:2px 0 8px}
+.word-meta{color:#655d51;font-size:.85rem;line-height:1.6}
+.word-done{position:absolute;top:8px;right:10px;color:#3f654f;font-weight:900}
+#word-modal-bg{display:none;position:fixed;inset:0;background:rgba(47,42,36,.55);z-index:350;align-items:center;justify-content:center;padding:16px}
+#word-modal-bg.show{display:flex}
+#word-modal{background:#fffdf7;border:2px solid #b9a67f;border-top:8px solid #23395b;border-radius:12px;max-width:640px;width:100%;max-height:88vh;overflow-y:auto;padding:26px;position:relative;color:#2f2a24}
+#word-modal-close{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:1.5px solid #b9a67f;background:#fffaf0;font-size:1.1rem;cursor:pointer}
+.word-modal-name{font-family:var(--font-title);font-size:2rem;font-weight:800;color:#23395b;padding-right:48px}
+.word-modal-desc{line-height:1.9;margin:14px 0;font-size:1.05rem}
+.badge-area{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.badge-card{background:#fffdf7;border:1.5px solid #c9b995;border-radius:12px;padding:12px 16px;line-height:1.6}
+.badge-card.earned{border-color:#b18b39;background:#fff8e6}
+.badge-card strong{color:#23395b}
+.result-links{background:#fffdf7;border:1.5px solid #c9b995;border-radius:12px;padding:16px;margin:14px auto;max-width:720px;text-align:left}
+.modal-date{background:#f8f1e1;border-left:5px solid #b18b39;border-radius:8px;padding:12px 14px;line-height:1.75;margin-top:8px}
+.modal-date a{color:#315e56}
+.coll-era-results{margin-bottom:10px}
+@media(max-width:560px){.word-grid{grid-template-columns:1fr 1fr}.theme-grid{grid-template-columns:1fr}#word-modal{padding:20px 16px}.word-name{font-size:1.15rem}}
 </style>
 </head>
 <body>
@@ -1322,6 +1369,8 @@ html{font-size:17px}
     <div class="mode-grid">
       <button class="mode-card" onclick="showEra()"><span class="mode-icon">👤</span><span class="mode-name">人物から学ぶ</span><span class="mode-desc">歴史人物にちょうせん</span></button>
       <button class="mode-card" onclick="showHistoryEras()"><span class="mode-icon">🏺</span><span class="mode-name">時代から学ぶ</span><span class="mode-desc">くらし・文化・遺跡から歴史を学ぶ</span></button>
+      <button class="mode-card" onclick="showThemes()"><span class="mode-icon">🧭</span><span class="mode-name">テーマから学ぶ</span><span class="mode-desc">政治・くらし・文化など、テーマで5問</span></button>
+      <button class="mode-card" onclick="showWords()"><span class="mode-icon">🗂️</span><span class="mode-name">探偵ファイル</span><span class="mode-desc">歴史のことば図鑑。ことばから人物・時代へ</span></button>
     </div>
   </div>
 
@@ -1337,6 +1386,19 @@ html{font-size:17px}
   <div id="history-era-screen" class="screen">
     <div class="screen-title">🏺 時代から学ぶ</div><div class="screen-sub">くらし・文化・遺跡を調査しよう</div>
     <div class="history-list" id="history-era-list"></div>
+  </div>
+
+  <div id="theme-screen" class="screen">
+    <div class="screen-title">🧭 テーマから学ぶ</div><div class="screen-sub">気になるテーマを選んで、時代をこえて5問にちょうせん</div>
+    <div class="theme-grid" id="theme-grid"></div>
+  </div>
+
+  <div id="words-screen" class="screen">
+    <div class="screen-title">🗂️ 探偵ファイル</div><div class="screen-sub" id="words-sub">歴史のことばを調べよう</div>
+    <input class="search-box" id="word-search" type="search" placeholder="ことば・読みで探す（例：さこく、幕府）" aria-label="ことばを検索">
+    <div class="word-tools" id="word-era-filter" aria-label="時代で絞り込む"></div>
+    <div class="word-tools" id="word-theme-filter" aria-label="テーマで絞り込む"></div>
+    <div class="word-grid" id="word-grid"></div>
   </div>
 
   <!-- ⑤ 間違いノート：端末内に保存した問題を後日も復習できる -->
@@ -1388,6 +1450,7 @@ html{font-size:17px}
     <div id="gauge-summary-area"></div>
     <div id="unlock-area"></div>
     <div id="review-hint-area"></div>
+    <div id="result-links"></div>
     <div class="result-btns" id="result-btns"></div>
   </div>
 
@@ -1401,6 +1464,9 @@ html{font-size:17px}
         <div class="coll-ct"><div class="coll-ct-val" id="coll-total-clear">0</div><div class="coll-ct-label">総クリア</div></div>
       </div>
     </div>
+    <input class="search-box" id="coll-search" type="search" placeholder="人物・時代を探す（例：織田、江戸）" aria-label="人物と時代を検索">
+    <div class="coll-era-results" id="coll-era-results"></div>
+    <div class="badge-area" id="badge-area"></div>
     <div class="coll-filter" id="coll-filter"></div>
     <div class="coll-grid" id="coll-grid"></div>
   </div>
@@ -1428,6 +1494,10 @@ html{font-size:17px}
         <div class="modal-hint" id="modal-hint"></div>
       </div>
     </div>
+    <section class="modal-facts-section"><h3 class="modal-section-title">つながりメモ</h3><div id="modal-date"></div>
+      <div class="chip-label">年代順の前後の人物</div><div class="chip-row" id="modal-neighbors"></div></section>
+    <section class="modal-facts-section"><h3 class="modal-section-title">同じ時代の人物</h3><div class="chip-row" id="modal-same-era"></div>
+      <div class="chip-label">関連することば（探偵ファイル）</div><div class="chip-row" id="modal-words"></div></section>
     <section class="modal-facts-section" aria-labelledby="modal-facts-title">
       <h3 class="modal-section-title" id="modal-facts-title">この人物をもっと知ろう</h3>
       <div class="modal-facts" id="modal-facts"></div>
@@ -1447,6 +1517,19 @@ html{font-size:17px}
       <div class="modal-stat"><div class="modal-stat-val" id="modal-correct-rate"></div><div class="modal-stat-label">正解数</div></div>
     </div>
     <button class="btn btn-primary modal-play-btn" id="modal-play-btn">クイズに挑戦！</button>
+  </div>
+</div>
+
+<div id="word-modal-bg" onclick="closeWordModal(event)">
+  <div id="word-modal" role="dialog" aria-modal="true" aria-labelledby="word-modal-name">
+    <button id="word-modal-close" onclick="closeWordModal()" aria-label="とじる">✕</button>
+    <div class="word-modal-name" id="word-modal-name"></div>
+    <div class="word-kana" id="word-modal-kana"></div>
+    <div class="word-meta" id="word-modal-meta"></div>
+    <p class="word-modal-desc" id="word-modal-desc"></p>
+    <div class="chip-label">関連する人物</div><div class="chip-row" id="word-modal-people"></div>
+    <div class="chip-label">関連する時代</div><div class="chip-row" id="word-modal-eras"></div>
+    <div class="chip-label">つながることば</div><div class="chip-row" id="word-modal-related"></div>
   </div>
 </div>
 
@@ -1526,7 +1609,7 @@ validateData();
 const SAVE_KEY='rekiDanSave_v3';
 const XP_PER_LEVEL=100,CORRECT_XP=10,PERFECT_BONUS=30,DAILY_XP=50,STREAK_BONUS=30;
 
-function def(){ return {xp:0,level:1,people:{},eras:{},reviewQuestions:[],lastLogin:null,streak:0}; }
+function def(){ return {xp:0,level:1,people:{},eras:{},reviewQuestions:[],researchedPeople:[],researchedWords:[],lastLogin:null,streak:0}; }
 function finiteNumber(value,fallback=0){const n=Number(value);return Number.isFinite(n)&&n>=0?n:fallback;}
 function loadSave(){
   let raw;
@@ -1541,6 +1624,8 @@ function loadSave(){
     item.question&&typeof item.question.q==='string'&&Array.isArray(item.question.choices)&&
     Number.isInteger(item.question.answer)&&item.question.answer>=0&&item.question.answer<item.question.choices.length
   ):[];
+  raw.researchedPeople=Array.isArray(raw.researchedPeople)?raw.researchedPeople.filter(id=>typeof id==='string'):[];
+  raw.researchedWords=Array.isArray(raw.researchedWords)?raw.researchedWords.filter(id=>typeof id==='string'):[];
   raw.xp=finiteNumber(raw.xp);raw.level=Math.max(1,Math.floor(finiteNumber(raw.level,1)));
   raw.streak=Math.floor(finiteNumber(raw.streak));raw.lastLogin=typeof raw.lastLogin==='string'?raw.lastLogin:null;
   return raw;
@@ -1730,6 +1815,8 @@ function goBack(){
   if(prev==='era-screen')    buildEraList();
   if(prev==='history-era-screen') buildHistoryEraList();
   if(prev==='collection-screen') buildCollection();
+  if(prev==='words-screen') buildWords();
+  if(prev==='theme-screen') buildThemes();
 }
 function goTitle(){
   screenStack=[];
@@ -1796,12 +1883,29 @@ function buildEraList(){
 
 function buildHistoryEraList(){
   const list=document.getElementById('history-era-list');list.innerHTML='';
-  [...HISTORY_ERAS].sort((a,b)=>a.order-b.order).forEach(era=>{
-    const es=eraSave(era.id), card=document.createElement('button');
-    card.className=`history-card ${era.available?'available':'unavailable'}`;card.disabled=!era.available;
+  const sorted=[...HISTORY_ERAS].sort((a,b)=>a.order-b.order);
+  sorted.forEach((era,index)=>{
+    const es=eraSave(era.id), card=document.createElement('div');
+    card.className=`history-card ${era.available?'available':'unavailable'}`;
+    card.setAttribute('role','button');card.tabIndex=era.available?0:-1;
     card.setAttribute('aria-label',`${era.name} ${era.subtitle}${era.available?' クイズを始める':' 準備中'}`);
     card.innerHTML=`<span class="history-emoji">${era.emoji}</span><div class="history-name">${era.name}</div><div class="history-subtitle">${era.subtitle}</div><div class="history-period">${era.period}</div><div class="history-description">${era.description}</div><div class="history-stats">最高 ${es.bestScore}/5 ・ 挑戦 ${es.cleared}回 ${es.mastered?'・ 🏆 マスター':''}</div><span class="history-status ${era.available?'':'pending'}">${era.available?'クイズに挑戦':'準備中'}</span>`;
-    if(era.available)card.onclick=()=>startEraQuiz(era.id);list.appendChild(card);
+    const people=peopleOfEra(era.id);
+    if(people.length){
+      const wrap=document.createElement('div');wrap.className='history-people';
+      const label=document.createElement('div');label.className='chip-label';label.textContent='この時代の人物';wrap.appendChild(label);
+      const row=document.createElement('div');row.className='chip-row';
+      people.forEach(person=>row.appendChild(personChip(person)));
+      wrap.appendChild(row);card.appendChild(wrap);
+    }
+    if(era.available){card.onclick=()=>startEraQuiz(era.id);card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();startEraQuiz(era.id);}};}
+    list.appendChild(card);
+    const next=sorted[index+1];
+    if(next&&ERA_MEMOS[era.id]){
+      const memo=document.createElement('div');memo.className='era-memo';
+      memo.innerHTML=`<strong>つながりメモ</strong>　${ERA_MEMOS[era.id]}`;
+      list.appendChild(memo);
+    }
   });persist();
 }
 
@@ -1955,6 +2059,7 @@ function renderQuestion(){
   if(!q){showToast('問題を表示できませんでした');goBack();return;}
   quizState.advancing=false;
   if(quizState.type==='era'&&!quizState.isReview)document.getElementById('quiz-mode-badge').textContent=`🏺 時代モード・${q.category||'総合'}`;
+  if(quizState.type==='theme'&&!quizState.isReview)document.getElementById('quiz-mode-badge').textContent=`🧭 ${quizState.theme}・${q.category||'総合'}`;
 
   // dots
   const dotsEl=document.getElementById('quiz-dots');
@@ -2034,10 +2139,10 @@ function answer(correct,clickedBtn,q,choicesEl){
     fb.textContent=nearPerfect?'😣 おしい！あと1問で全問正解だった！':'❌ 不正解…';
   }
   document.getElementById('feedback-area').appendChild(fb);
-  const explanation=quizState.type==='era'?(q.explanation||''):getPersonExplanation(q);
+  const explanation=(quizState.type==='era'||quizState.type==='theme')?(q.explanation||''):getPersonExplanation(q);
   if(explanation){
     const ex=document.createElement('div');ex.className='fb-explanation';
-    ex.textContent=quizState.type==='era'?`📘 解説：${explanation}`:`📘 解説：正解は「${q.choices[q.answer]}」です。${explanation}`;
+    ex.textContent=(quizState.type==='era'||quizState.type==='theme')?`📘 解説：${explanation}`:`📘 解説：正解は「${q.choices[q.answer]}」です。${explanation}`;
     document.getElementById('feedback-area').appendChild(ex);
   }
 
@@ -2059,6 +2164,7 @@ function nextQuestion(){
 // ══════════════════════
 function showResult(){
   if(quizState.type==='era'){showEraResult();return;}
+  if(quizState.type==='theme'){showThemeResult();return;}
   const {personId,person,questions,results,earnedXP,wrongQs,isReview}=quizState;
   const correct=results.filter(Boolean).length;
   const perfect=questions.length===5&&correct===5;
@@ -2134,7 +2240,7 @@ function showResult(){
     else {renderPeopleGrid();showScreen('people-screen',false);}
   };
   btnsEl.appendChild(back);
-
+  buildPersonResultLinks(person);
   showScreen('result-screen');
 }
 
@@ -2155,6 +2261,7 @@ function showEraResult(){
   const again=document.createElement('button');again.className='btn btn-primary';again.textContent='もう一度';again.onclick=()=>startEraQuiz(eraId);btns.appendChild(again);
   if(wrongQs.length&&!isReview){const rev=document.createElement('button');rev.className='btn btn-review';rev.textContent=`🔄 まちがい復習（${wrongQs.length}問）`;rev.onclick=()=>startEraQuiz(eraId,true,wrongQs);btns.appendChild(rev);}
   const back=document.createElement('button');back.className='btn btn-secondary';back.textContent=quizState.returnToReview?'まちがいノートへ':'ほかの時代へ';back.onclick=()=>{screenStack=screenStack.filter(id=>id!=='quiz-screen'&&id!=='result-screen');if(quizState.returnToReview){buildReviewScreen();showScreen('review-screen',false);}else{buildHistoryEraList();showScreen('history-era-screen',false);}};btns.appendChild(back);
+  buildEraResultLinks(era);
   showScreen('result-screen');
 }
 
@@ -2245,7 +2352,8 @@ function buildCollection(){
   document.getElementById('coll-mastered-count').textContent=allPS.filter(x=>x.ps.cleared>=5).length;
   document.getElementById('coll-total-clear').textContent=allPS.reduce((s,x)=>s+x.ps.cleared,0);
 
-  const filters=['すべて','解放ずみ','未解放',...ERA_ORDER];
+  const filters=['すべて','解放ずみ','未解放','調べた','まだ調べてない',...ERA_ORDER];
+  buildBadges();
   const fEl=document.getElementById('coll-filter');
   fEl.innerHTML='';
   filters.forEach(f=>{
@@ -2256,10 +2364,15 @@ function buildCollection(){
     fEl.appendChild(btn);
   });
 
+  const query=(document.getElementById('coll-search')?.value||'').trim();
+  buildCollEraResults(query);
   let list=PEOPLE;
   if(collFilter==='解放ずみ') list=PEOPLE.filter(p=>personSave(p.id).unlocked);
   else if(collFilter==='未解放') list=PEOPLE.filter(p=>!personSave(p.id).unlocked);
+  else if(collFilter==='調べた') list=PEOPLE.filter(p=>(save.researchedPeople||[]).includes(p.id));
+  else if(collFilter==='まだ調べてない') list=PEOPLE.filter(p=>!(save.researchedPeople||[]).includes(p.id));
   else if(collFilter!=='すべて') list=PEOPLE.filter(p=>p.era===collFilter);
+  if(query)list=list.filter(p=>(p.name+p.kana+p.hint+p.era).includes(query));
 
   const grid=document.getElementById('coll-grid');
   grid.innerHTML='';
@@ -2280,6 +2393,7 @@ function buildCollection(){
       <span class="cc-era">${p.era}</span>
       ${isU?`<div class="cc-gauge-wrap"><div class="cc-gauge" style="width:${pct}%;background:${color}"></div></div>`:''}
       ${cnt>0?`<div class="cc-clear-badge">${cnt}回</div>`:''}
+      ${(save.researchedPeople||[]).includes(p.id)?'<div class="cc-clear-badge">🔍調べた</div>':''}
       ${!isU?`<div class="cc-lock-icon" aria-label="未解放">🔒</div>`:''}
     `;
     // 未解放でも人物紹介は読める。画像の鍵・ぼかしと「？？？？」表示は維持。
@@ -2326,7 +2440,9 @@ function openModal(personId){
   document.getElementById('modal-kana').textContent=unlocked?p.kana:'解放すると名前が表示されます';
   document.getElementById('modal-era').textContent=p.era+'時代';
   document.getElementById('modal-hint').textContent=p.hint;
+  recordResearched('people',personId);
   buildPersonEraLinks(p);
+  buildModalLinks(p);
   // その人物のクイズデータから、人物について知るための事実を幅広く表示する。
   const personQuestions=QUESTIONS.filter(q=>q.personId===personId&&Array.isArray(q.choices)&&q.choices[q.answer]);
   const factsEl=document.getElementById('modal-facts');
@@ -2388,6 +2504,261 @@ function showXPPopup(amount){
   document.body.appendChild(el);
   el.addEventListener('animationend',()=>el.remove());
 }
+
+
+// ══════════════════════
+// 15. つながり・テーマ・探偵ファイル
+// ══════════════════════
+const WORDS=(typeof HISTORY_WORDS!=='undefined'&&Array.isArray(HISTORY_WORDS))?HISTORY_WORDS:[];
+const DATES=(typeof HISTORY_DATES!=='undefined'&&HISTORY_DATES)?HISTORY_DATES:{};
+const THEME_CATEGORIES={
+  '政治・制度':['政治','制度','憲法','改革','統一','武士'],
+  'くらし・社会':['くらし','社会','農業','環境','都'],
+  '文化・学問':['文化','宗教','教育','建築'],
+  '外交・交流':['外交','交流'],
+  '産業・交通':['産業','交通','技術'],
+  '戦争・平和':['戦争'],
+  '遺跡・資料':['遺跡','古墳','道具']
+};
+const THEME_DESC={
+  '政治・制度':'国や幕府のしくみ、決まりの変化を追う',
+  'くらし・社会':'人々のくらしと社会の移り変わり',
+  '文化・学問':'文化・宗教・学びの広がり',
+  '外交・交流':'外国との関わりと交流',
+  '産業・交通':'産業と交通の発展',
+  '戦争・平和':'戦争と平和への歩み',
+  '遺跡・資料':'遺跡や道具から分かる昔のくらし'
+};
+const ERA_MEMOS={
+  'jomon':'自然のめぐみで生きるくらしから、米づくりを中心とするくらしへ移っていった。',
+  'yayoi':'米づくりが広がると、むら同士の争いも増え、力のある豪族が大きな古墳を作るようになった。',
+  'kofun':'豪族の力の時代から、天皇を中心に国をまとめる政治へ進んでいった。',
+  'asuka':'国づくりのしくみが整い、都を中心に仏教の文化が花開く時代へつながった。',
+  'nara':'都と律令の政治のあと、貴族が力を持つ平安の世へ移っていった。',
+  'heian':'貴族の文化が栄える一方で、武士が力をつけ、やがて武士の政治が始まった。',
+  'kamakura':'武士の幕府が続く中で、幕府の力が弱まり、各地の大名が競い合う時代へ向かった。',
+  'muromachi':'戦国大名の争いをへて、天下統一を目指す動きが強まっていった。',
+  'azuchi-momoyama':'全国統一のあと、江戸幕府による長く安定した政治が始まった。',
+  'edo-politics':'幕府のしくみのもとで産業や交通が発達し、町人の文化も栄えていった。',
+  'edo-culture':'外国との関わりが深まり、幕府の政治が終わって新しい国づくりが始まった。',
+  'meiji-nation':'新しい制度のもとで産業が発展し、人々のくらしも大きく変わっていった。',
+  'meiji-industry':'民主化の動きが広がる一方で、日本は戦争へ進んでいった。',
+  'taisho-showa-war':'戦争が終わり、新しい憲法のもとで復興と発展の時代が始まった。'
+};
+function recordResearched(kind,id){
+  const key=kind==='people'?'researchedPeople':'researchedWords';
+  if(!Array.isArray(save[key]))save[key]=[];
+  if(!save[key].includes(id)){save[key].push(id);persist();}
+}
+function peopleOfEra(eraId){
+  return PEOPLE.filter(p=>(PERSON_ERA_LINKS[p.id]||[]).includes(eraId));
+}
+function personChip(person){
+  const b=document.createElement('button');b.className='link-chip';
+  b.textContent=`${person.emoji||'👤'} ${person.name}`;
+  b.onclick=e=>{e.stopPropagation();closeWordModal();openModal(person.id);};
+  return b;
+}
+function wordChip(word){
+  const b=document.createElement('button');b.className='link-chip';
+  b.textContent=`🗂️ ${word.word}`;
+  b.onclick=e=>{e.stopPropagation();closeModal();openWordModal(word.id);};
+  return b;
+}
+function eraChip(era){
+  const b=document.createElement('button');b.className='link-chip';
+  b.textContent=`${era.emoji} ${era.name}（${era.subtitle}）`;
+  b.onclick=e=>{e.stopPropagation();closeModal();closeWordModal();startEraQuiz(era.id);};
+  return b;
+}
+function fillChips(host,items,emptyText){
+  host.innerHTML='';
+  if(!items.length){host.textContent=emptyText;return;}
+  items.forEach(item=>host.appendChild(item));
+}
+function buildModalLinks(p){
+  const d=DATES[p.id],dateHost=document.getElementById('modal-date');
+  if(d){
+    dateHost.innerHTML='';
+    const box=document.createElement('div');box.className='modal-date';
+    const line=document.createElement('div');line.textContent=`${d.date}：${d.event}。${d.explanation||''}`;
+    box.appendChild(line);
+    if(d.source){const a=document.createElement('a');a.href=d.source;a.target='_blank';a.rel='noopener';a.textContent='出典を見る';box.appendChild(a);}
+    dateHost.appendChild(box);
+  }else dateHost.textContent='この人物の年代メモは準備中です。';
+  const byYear=PEOPLE.filter(x=>DATES[x.id]).sort((a,b)=>DATES[a.id].year-DATES[b.id].year);
+  const idx=byYear.findIndex(x=>x.id===p.id),neighbors=[];
+  if(idx>0)neighbors.push(personChip(byYear[idx-1]));
+  if(idx>=0&&idx<byYear.length-1)neighbors.push(personChip(byYear[idx+1]));
+  fillChips(document.getElementById('modal-neighbors'),neighbors,'前後の人物はいません。');
+  fillChips(document.getElementById('modal-same-era'),
+    PEOPLE.filter(x=>x.era===p.era&&x.id!==p.id).map(personChip),'同じ時代の人物はいません。');
+  fillChips(document.getElementById('modal-words'),
+    WORDS.filter(w=>(w.people||[]).includes(p.id)).map(wordChip),'関連することばは準備中です。');
+}
+function buildPersonResultLinks(person){
+  const host=document.getElementById('result-links');host.innerHTML='';
+  const box=document.createElement('div');box.className='result-links';
+  const title=document.createElement('div');title.className='chip-label';title.textContent='つながりをたどろう';box.appendChild(title);
+  const row=document.createElement('div');row.className='chip-row';
+  PEOPLE.filter(x=>x.era===person.era&&x.id!==person.id).slice(0,6).forEach(x=>row.appendChild(personChip(x)));
+  WORDS.filter(w=>(w.people||[]).includes(person.id)).slice(0,6).forEach(w=>row.appendChild(wordChip(w)));
+  box.appendChild(row);host.appendChild(box);
+}
+function buildEraResultLinks(era){
+  const host=document.getElementById('result-links');host.innerHTML='';
+  const box=document.createElement('div');box.className='result-links';
+  const sorted=[...HISTORY_ERAS].sort((a,b)=>a.order-b.order);
+  const idx=sorted.findIndex(e=>e.id===era.id),prev=sorted[idx-1],next=sorted[idx+1];
+  if(prev&&ERA_MEMOS[prev.id]){const m=document.createElement('div');m.className='era-memo';m.innerHTML=`<strong>つながりメモ</strong>　${ERA_MEMOS[prev.id]}`;box.appendChild(m);}
+  if(ERA_MEMOS[era.id]){const m=document.createElement('div');m.className='era-memo';m.innerHTML=`<strong>つぎの時代へ</strong>　${ERA_MEMOS[era.id]}`;box.appendChild(m);}
+  const label=document.createElement('div');label.className='chip-label';label.textContent='この時代の人物・ことば・前後の時代';box.appendChild(label);
+  const row=document.createElement('div');row.className='chip-row';
+  peopleOfEra(era.id).forEach(x=>row.appendChild(personChip(x)));
+  WORDS.filter(w=>w.eraId===era.id||(w.eras||[]).includes(era.id)).slice(0,6).forEach(w=>row.appendChild(wordChip(w)));
+  if(prev)row.appendChild(eraChip(prev));
+  if(next)row.appendChild(eraChip(next));
+  box.appendChild(row);host.appendChild(box);
+}
+// テーマ
+function showThemes(){buildThemes();showScreen('theme-screen');}
+function themePool(theme){
+  const cats=THEME_CATEGORIES[theme]||[];
+  return ERA_QUESTIONS.filter(q=>cats.includes(q.category));
+}
+function buildThemes(){
+  const grid=document.getElementById('theme-grid');grid.innerHTML='';
+  Object.keys(THEME_CATEGORIES).forEach(theme=>{
+    const pool=themePool(theme);if(pool.length<5)return;
+    const card=document.createElement('button');card.className='theme-card';
+    card.innerHTML=`<div class="theme-name">🧭 ${theme}</div><div class="theme-desc">${THEME_DESC[theme]||''}<br>問題 ${pool.length}問から5問</div>`;
+    card.onclick=()=>startThemeQuiz(theme);
+    grid.appendChild(card);
+  });
+}
+function startThemeQuiz(theme,reviewQs=null){
+  const pool=reviewQs||themePool(theme);
+  if(!pool.length){showToast('このテーマの問題は準備中です');return;}
+  const selected=[...pool].sort(()=>Math.random()-.5).slice(0,reviewQs?pool.length:Math.min(5,pool.length));
+  const questions=selected.map(q=>shuffleChoices(q));
+  quizState={type:'theme',theme,questions,current:0,results:[],earnedXP:0,answered:false,advancing:false,wrongQs:[],isReview:!!reviewQs,returnToReview:false};
+  comboCount=0;updateCombo();document.getElementById('quiz-screen').classList.add('quiz-era');
+  document.getElementById('quiz-emoji').textContent='🧭';document.getElementById('quiz-person-name').textContent=theme;
+  const badge=document.getElementById('quiz-mode-badge');badge.textContent=reviewQs?'🔄 復習':`🧭 ${theme}`;badge.className=`quiz-mode-badge ${reviewQs?'review':''}`;
+  showScreen('quiz-screen');renderQuestion();
+}
+function showThemeResult(){
+  const {theme,questions,results,earnedXP,wrongQs,isReview}=quizState;
+  const correct=results.filter(Boolean).length,perfect=questions.length===5&&correct===5;
+  let totalXP=earnedXP,bonusMsg='';
+  if(perfect&&!isReview){totalXP+=PERFECT_BONUS;addXP(PERFECT_BONUS);bonusMsg=`🌟 全問正解ボーナス +${PERFECT_BONUS}XP！`;}
+  document.getElementById('result-emoji').textContent=perfect?'🏆':correct>=3?'⭐':'📖';
+  document.getElementById('result-title').textContent=perfect?`${theme}マスター！`:correct>=3?'よくできました！':'もう一度調査しよう！';
+  document.getElementById('result-sub').textContent=bonusMsg||`${correct}/${questions.length} 正解`;
+  document.getElementById('res-correct').textContent=`${correct}/${questions.length}`;
+  document.getElementById('res-xp').textContent=`+${totalXP}`;
+  document.getElementById('res-clear').textContent='—';
+  document.getElementById('gauge-summary-area').innerHTML='';
+  document.getElementById('unlock-area').innerHTML='';
+  document.getElementById('review-hint-area').innerHTML=wrongQs.length&&!isReview?`<div class="review-hint">❌ ${wrongQs.length}問まちがえた → 復習してみよう！</div>`:'';
+  const btns=document.getElementById('result-btns');btns.innerHTML='';
+  const again=document.createElement('button');again.className='btn btn-primary';again.textContent='もう一度';again.onclick=()=>startThemeQuiz(theme);btns.appendChild(again);
+  if(wrongQs.length&&!isReview){const rev=document.createElement('button');rev.className='btn btn-review';rev.textContent=`🔄 まちがい復習（${wrongQs.length}問）`;rev.onclick=()=>startThemeQuiz(theme,wrongQs);btns.appendChild(rev);}
+  const back=document.createElement('button');back.className='btn btn-secondary';back.textContent='ほかのテーマへ';
+  back.onclick=()=>{screenStack=screenStack.filter(id=>id!=='quiz-screen'&&id!=='result-screen');buildThemes();showScreen('theme-screen',false);};btns.appendChild(back);
+  const host=document.getElementById('result-links');host.innerHTML='';
+  const box=document.createElement('div');box.className='result-links';
+  const label=document.createElement('div');label.className='chip-label';label.textContent='このテーマのことば（探偵ファイル）';box.appendChild(label);
+  const row=document.createElement('div');row.className='chip-row';
+  WORDS.filter(w=>w.theme===theme).slice(0,8).forEach(w=>row.appendChild(wordChip(w)));
+  box.appendChild(row);host.appendChild(box);
+  showScreen('result-screen');
+}
+// 探偵ファイル
+let wordEraFilter='すべて',wordThemeFilter='すべて';
+function showWords(){buildWords();showScreen('words-screen');}
+function buildWords(){
+  const done=(save.researchedWords||[]).filter(id=>WORDS.some(w=>w.id===id)).length;
+  document.getElementById('words-sub').textContent=`歴史のことば ${WORDS.length}語。調べたファイル ${done}/${WORDS.length}`;
+  const eraHost=document.getElementById('word-era-filter');eraHost.innerHTML='';
+  ['すべて',...[...HISTORY_ERAS].sort((a,b)=>a.order-b.order).map(e=>e.name)].forEach(name=>{
+    const b=document.createElement('button');b.className='cf-btn'+(name===wordEraFilter?' active':'');b.textContent=name;
+    b.onclick=()=>{wordEraFilter=name;buildWords();};eraHost.appendChild(b);
+  });
+  const themeHost=document.getElementById('word-theme-filter');themeHost.innerHTML='';
+  ['すべて',...new Set(WORDS.map(w=>w.theme))].forEach(name=>{
+    const b=document.createElement('button');b.className='cf-btn'+(name===wordThemeFilter?' active':'');b.textContent=name;
+    b.onclick=()=>{wordThemeFilter=name;buildWords();};themeHost.appendChild(b);
+  });
+  const query=(document.getElementById('word-search')?.value||'').trim();
+  const eraById=id=>HISTORY_ERAS.find(e=>e.id===id);
+  let list=WORDS.filter(w=>{
+    if(wordEraFilter!=='すべて'&&eraById(w.eraId)?.name!==wordEraFilter)return false;
+    if(wordThemeFilter!=='すべて'&&w.theme!==wordThemeFilter)return false;
+    if(query&&!(w.word+w.kana+w.desc).includes(query))return false;
+    return true;
+  });
+  const grid=document.getElementById('word-grid');grid.innerHTML='';
+  if(!list.length){grid.textContent='見つからなかったよ。言葉を変えて探してみよう。';return;}
+  list.forEach(w=>{
+    const era=eraById(w.eraId),isDone=(save.researchedWords||[]).includes(w.id);
+    const card=document.createElement('button');card.className='word-card';
+    card.innerHTML=`<span class="word-tab">${era?era.name:''}</span>${isDone?'<span class="word-done">🔍調べた</span>':''}<div class="word-name">${w.word}</div><div class="word-kana">${w.kana}</div><div class="word-meta">${w.theme}</div>`;
+    card.onclick=()=>openWordModal(w.id);
+    grid.appendChild(card);
+  });
+}
+function openWordModal(wordId){
+  const w=WORDS.find(x=>x.id===wordId);if(!w)return;
+  recordResearched('words',wordId);
+  const era=HISTORY_ERAS.find(e=>e.id===w.eraId);
+  document.getElementById('word-modal-name').textContent=w.word;
+  document.getElementById('word-modal-kana').textContent=w.kana;
+  document.getElementById('word-modal-meta').textContent=`${era?era.name+'（'+era.period+'）':''}・${w.theme}`;
+  document.getElementById('word-modal-desc').textContent=w.desc;
+  fillChips(document.getElementById('word-modal-people'),
+    (w.people||[]).map(id=>PEOPLE.find(p=>p.id===id)).filter(Boolean).map(personChip),'関連する人物は準備中です。');
+  const eraIds=[...new Set([w.eraId,...(w.eras||[])])];
+  fillChips(document.getElementById('word-modal-eras'),
+    eraIds.map(id=>HISTORY_ERAS.find(e=>e.id===id)).filter(Boolean).map(eraChip),'関連する時代は準備中です。');
+  const related=WORDS.filter(x=>x.id!==w.id&&(x.eraId===w.eraId||x.theme===w.theme)).slice(0,6);
+  fillChips(document.getElementById('word-modal-related'),related.map(wordChip),'つながることばは準備中です。');
+  document.getElementById('word-modal-bg').classList.add('show');
+  if(document.getElementById('words-screen').classList.contains('active'))buildWords();
+}
+function closeWordModal(e){
+  if(e&&e.target!==document.getElementById('word-modal-bg')&&e.target!==document.getElementById('word-modal-close'))return;
+  document.getElementById('word-modal-bg').classList.remove('show');
+}
+// バッジとコレクション検索
+function buildBadges(){
+  const host=document.getElementById('badge-area');if(!host)return;host.innerHTML='';
+  const peopleDone=(save.researchedPeople||[]).filter(id=>PEOPLE.some(p=>p.id===id)).length;
+  const wordsDone=(save.researchedWords||[]).filter(id=>WORDS.some(w=>w.id===id)).length;
+  const defs=[
+    {label:'🔍 人物調査バッジ',done:peopleDone,total:PEOPLE.length,steps:[10,25,44]},
+    {label:'🗂️ 探偵ファイルバッジ',done:wordsDone,total:WORDS.length,steps:[10,30,WORDS.length].filter((v,i,a)=>v>0&&a.indexOf(v)===i)}
+  ];
+  defs.forEach(d=>{
+    const earned=d.steps.filter(step=>d.done>=step);
+    const next=d.steps.find(step=>d.done<step);
+    const card=document.createElement('div');card.className='badge-card'+(earned.length?' earned':'');
+    card.innerHTML=`<strong>${d.label}</strong><br>調べた ${d.done}/${d.total}${earned.length?`・バッジ ${earned.length}こ獲得`:''}${next?`<br>つぎのバッジまで あと${next-d.done}`:'<br>全部集めた！すごい！'}`;
+    host.appendChild(card);
+  });
+}
+function buildCollEraResults(query){
+  const host=document.getElementById('coll-era-results');if(!host)return;host.innerHTML='';
+  if(!query)return;
+  const eras=HISTORY_ERAS.filter(e=>(e.name+e.subtitle+e.description+e.era).includes(query));
+  if(!eras.length)return;
+  const label=document.createElement('div');label.className='chip-label';label.textContent='時代の単元';host.appendChild(label);
+  const row=document.createElement('div');row.className='chip-row';
+  eras.forEach(e=>row.appendChild(eraChip(e)));
+  host.appendChild(row);
+}
+document.getElementById('word-search')?.addEventListener('input',buildWords);
+document.getElementById('coll-search')?.addEventListener('input',buildCollection);
 
 // ══════════════════════
 // INIT
