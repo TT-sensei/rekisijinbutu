@@ -7,6 +7,7 @@
 <title>歴史のじゅんばんチャレンジ｜歴史探偵団</title>
 <script src="../people.js"></script>
 <script src="./dates.js"></script>
+<script src="./related-dates.js"></script>
 <script src="./furigana.js"></script>
 <style>
 :root{--paper:#f7f1e5;--ink:#302b25;--muted:#746b5d;--red:#8c3b2f;--gold:#b18b39;--green:#426b58;--line:#d8c9aa;--card:#fffdf7}
@@ -29,8 +30,8 @@ h1{font-family:serif;font-size:clamp(2rem,7vw,3rem);margin:7px 0;color:var(--red
 <header><a class="home-link" href="../">← 歴史探偵団</a><strong>歴史のじゅんばん</strong><a class="mode-link" href="../history-match/">🧩 人物と出来事をむすぶ</a></header>
 <main class="wrap">
 <div class="kicker">ならべかえにチャレンジ</div><h1>歴史のじゅんばん</h1>
-<p class="intro">人物カードを、関係する出来事の年代が古い順に並べよう！ 人物が生きた順番ではなく、カードに書かれた出来事の年を比べるゲームだよ。答え合わせでは、出来事の説明も読んでみよう。</p>
-<section class="panel mode-panel" aria-label="遊び方を選ぶ"><p class="mode-title">時代をえらぼう</p><p class="mode-help">一つの時代で練習しても、いろいろな時代の人物にチャレンジしてもいいよ。</p><div class="mode-list" id="modeList"></div></section>
+<p class="intro">人物カードと関連カード（できごと・文化財・建物）を、関係する出来事の年代が古い順に並べよう！ カードの種類は「人物だけ」「関連だけ」「まぜる」から選べるよ。答え合わせでは、出来事の説明も読んでみよう。</p>
+<section class="panel mode-panel" aria-label="遊び方を選ぶ"><p class="mode-title">カードの種類</p><div class="mode-list" id="kindList" style="margin-bottom:14px"></div><p class="mode-title">時代をえらぼう</p><p class="mode-help">一つの時代で練習しても、いろいろな時代の人物にチャレンジしてもいいよ。</p><div class="mode-list" id="modeList"></div></section>
 <section class="panel">
 <div class="topline"><strong id="gameTitle">古い時代 → 新しい時代</strong><span class="count" id="round">第1回</span></div>
 <p class="help">カード左の「⠿」をつかみ、別のカードの上か下へ動かして順番を変えよう。右の「↑ ↓」でも動かせるよ。カードは人物の生きた順ではなく、書かれた出来事の年代で比べます。同じ年の出来事は、どちらが先でも正解です。</p>
@@ -39,18 +40,22 @@ h1{font-family:serif;font-size:clamp(2rem,7vw,3rem);margin:7px 0;color:var(--red
 <div class="feedback" id="feedback" role="status"></div><button class="btn next" id="next">つぎの問題へ →</button>
 </section></main>
 <script>
-let roundNo=1,answerOrder=[],cards=[],checked=false,selectedEra="完全ランダム";
+let roundNo=1,answerOrder=[],cards=[],checked=false,selectedEra="完全ランダム",selectedKind="まぜる";
 let activeDrag=null,dropTarget=null;
 const $=id=>document.getElementById(id);
 function gameEra(p){return p.id==="xavier"||p.id==="nobunaga"?"戦国":p.era}
+function eraOfYear(y){if(y<710)return"古代";if(y<794)return"奈良";if(y<1185)return"平安";if(y<1338)return"鎌倉";if(y<1467)return"室町";if(y<1573)return"戦国";if(y<1603)return"安土桃山";if(y<1868)return"江戸";return"明治"}
+function buildKinds(){const root=$('kindList');root.innerHTML='';['人物','関連','まぜる'].forEach(k=>{const b=document.createElement('button');b.type='button';b.className='mode-btn'+(k===selectedKind?' active':'');b.textContent=k==='まぜる'?'🌀 まぜる':k==='人物'?'👤 人物だけ':'🏺 関連だけ';b.setAttribute('aria-pressed',String(k===selectedKind));b.onclick=()=>{selectedKind=k;roundNo=1;buildKinds();newRound()};root.append(b)})}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function newRound(){
  checked=false;$('feedback').className='feedback';$('feedback').textContent='';$('next').classList.remove('show');$('check').disabled=false;
- const all=PEOPLE.filter(p=>HISTORY_DATES[p.id]&&Number.isFinite(HISTORY_DATES[p.id].year));
- const pool=selectedEra==="完全ランダム"?all:all.filter(p=>gameEra(p)===selectedEra);
+ const peopleCards=PEOPLE.filter(p=>HISTORY_DATES[p.id]&&Number.isFinite(HISTORY_DATES[p.id].year)).map(p=>({id:p.id,name:p.name,hint:p.hint,img:'../assets/people/'+p.icon+'.png',era:gameEra(p),kind:'人物',year:HISTORY_DATES[p.id].year,date:HISTORY_DATES[p.id].date,event:HISTORY_DATES[p.id].event,explanation:HISTORY_DATES[p.id].explanation}));
+ const relatedCards=(typeof RELATED_DATES!=='undefined'?Object.entries(RELATED_DATES):[]).filter(([,d])=>Number.isFinite(d.year)).map(([id,d])=>({id,name:d.name,hint:d.event,img:'../assets/related/'+id+'.png',era:eraOfYear(d.year),kind:'関連',year:d.year,date:d.date,event:d.event,explanation:d.explanation}));
+ let all=selectedKind==='人物'?peopleCards:selectedKind==='関連'?relatedCards:[...peopleCards,...relatedCards];
+ const pool=selectedEra==="完全ランダム"?all:all.filter(p=>p.era===selectedEra);
  const questionCount=Math.min(5,pool.length);
- answerOrder=shuffle([...pool]).slice(0,questionCount).sort((a,b)=>HISTORY_DATES[a.id].year-HISTORY_DATES[b.id].year);
- cards=shuffle([...answerOrder]);$('round').textContent='第'+roundNo+'回';$('gameTitle').textContent=(selectedEra==="完全ランダム"?"いろいろな時代":selectedEra+"の人物")+"｜古い年代 → 新しい年代";render();
+ answerOrder=shuffle([...pool]).slice(0,questionCount).sort((a,b)=>a.year-b.year);
+ cards=shuffle([...answerOrder]);$('round').textContent='第'+roundNo+'回';$('gameTitle').textContent=(selectedEra==="完全ランダム"?"いろいろな時代":selectedEra)+"・"+selectedKind+"カード｜古い年代 → 新しい年代";render();
 }
 function render(){
  const root=$('cards');root.innerHTML='';
@@ -58,7 +63,7 @@ function render(){
   const el=document.createElement('article');el.className='person';el.dataset.personId=String(p.id);
   const handle=document.createElement('button');handle.type='button';handle.className='drag-handle';handle.textContent='⠿';handle.setAttribute('aria-label',p.name+'をドラッグして移動');handle.disabled=checked;
   handle.addEventListener('pointerdown',e=>startCardDrag(e,el,handle));
-  const img=document.createElement('img');img.src='../assets/people/'+p.icon+'.png';img.alt=p.name+'のイラスト';img.loading='lazy';img.onerror=()=>{img.style.display='none'};
+  const img=document.createElement('img');img.src=p.img;img.alt=p.name+'のイラスト';img.loading='lazy';img.onerror=()=>{img.style.display='none'};
   const info=document.createElement('div');const name=document.createElement('div');name.className='person-name';name.textContent=p.name;
   const hint=document.createElement('div');hint.className='person-hint';hint.textContent=p.hint;info.append(name,hint);
   const controls=document.createElement('div');controls.className='move';
@@ -106,11 +111,11 @@ function showAnswer(correct){
  const fb=$('feedback');fb.className='feedback show '+(correct?'ok':'ng');fb.replaceChildren();
  const intro=document.createElement('p');intro.textContent=correct?'正解！ 出来事の年代を古い順に並べられたね。':'おしい！ 出来事の年代を確認しよう。同じ年の出来事は、どちらが先でも正解だよ。';fb.append(intro);
  const list=document.createElement('ol');list.className='answer-list';
- answerOrder.forEach(p=>{const d=HISTORY_DATES[p.id];const li=document.createElement('li');li.className='answer-item';const img=document.createElement('img');img.src='../assets/people/'+p.icon+'.png';img.alt=p.name+'のイラスト';img.loading='lazy';img.onerror=()=>{img.style.display='none'};const info=document.createElement('div');const name=document.createElement('strong');name.textContent=p.name+'｜'+d.date;const event=document.createElement('small');event.textContent=d.event;info.append(name,event);if(d.explanation){const note=document.createElement('small');note.className='answer-explanation';note.textContent=d.explanation;info.append(note)}li.append(img,info);list.append(li)});fb.append(list);
+ answerOrder.forEach(p=>{const d=p;const li=document.createElement('li');li.className='answer-item';const img=document.createElement('img');img.src=p.img;img.alt=p.name+'のイラスト';img.loading='lazy';img.onerror=()=>{img.style.display='none'};const info=document.createElement('div');const name=document.createElement('strong');name.textContent=p.name+'｜'+d.date;const event=document.createElement('small');event.textContent=d.event;info.append(name,event);if(d.explanation){const note=document.createElement('small');note.className='answer-explanation';note.textContent=d.explanation;info.append(note)}li.append(img,info);list.append(li)});fb.append(list);
 }
 function check(){
  if(checked)return;checked=true;render();$('check').disabled=true;
- const correct=cards.every((p,i)=>i===0||HISTORY_DATES[cards[i-1].id].year<=HISTORY_DATES[p.id].year);showAnswer(correct);$('next').classList.add('show');
+ const correct=cards.every((p,i)=>i===0||cards[i-1].year<=p.year);showAnswer(correct);$('next').classList.add('show');
 }
 $('check').onclick=check;
 $('reset').onclick=()=>{checked=false;cards=shuffle([...answerOrder]);$('feedback').className='feedback';$('next').classList.remove('show');$('check').disabled=false;render()};
@@ -121,6 +126,6 @@ function buildModes(){
  const modes=[...eras,'完全ランダム'];
  modes.forEach(era=>{const b=document.createElement('button');b.type='button';b.className='mode-btn'+(era==='完全ランダム'?' random':'')+(era===selectedEra?' active':'');b.textContent=era==='完全ランダム'?'🌏 いろいろな時代':era;b.setAttribute('aria-pressed',String(era===selectedEra));b.onclick=()=>{selectedEra=era;roundNo=1;buildModes();newRound()};root.append(b)});
 }
-if(typeof PEOPLE==='undefined'||!Array.isArray(PEOPLE)||typeof HISTORY_DATES==='undefined'){$('cards').textContent='人物データを読み込めませんでした。';$('check').disabled=true}else{buildModes();newRound()}
+if(typeof PEOPLE==='undefined'||!Array.isArray(PEOPLE)||typeof HISTORY_DATES==='undefined'){$('cards').textContent='人物データを読み込めませんでした。';$('check').disabled=true}else{buildKinds();buildModes();newRound()}
 </script>
 </body></html>

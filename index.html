@@ -12,6 +12,7 @@
 <script src="personExplanations.js"></script>
 <script src="history-order/dates.js"></script>
 <script src="words.js"></script>
+<script src="extra.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;700;800&family=M+PLUS+Rounded+1c:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -1782,6 +1783,30 @@ function checkDaily(){
 // 7. SCREEN / NAV
 // ══════════════════════
 const ERA_ORDER=[...new Map(PEOPLE.map(p=>[p.era,true])).keys()];
+const EXTRA_PEOPLE_LIST=(typeof EXTRA_PEOPLE!=='undefined'&&Array.isArray(EXTRA_PEOPLE))?EXTRA_PEOPLE:[];
+const EXTRA_QUESTIONS_LIST=(typeof EXTRA_QUESTIONS!=='undefined'&&Array.isArray(EXTRA_QUESTIONS))?EXTRA_QUESTIONS:[];
+const PEOPLE_ALL=[...PEOPLE,...EXTRA_PEOPLE_LIST];
+function extraUnlocked(){return PEOPLE.every(p=>personSave(p.id).cleared>0);}
+function extraClearedCount(){return PEOPLE.filter(p=>personSave(p.id).cleared>0).length;}
+function showExtraPeople(){
+  if(!extraUnlocked()){showToast(`エクストラ調査は、44人全員クリアで開きます（あと${PEOPLE.length-extraClearedCount()}人）`);return;}
+  currentEraFilter=null;
+  document.getElementById('people-heading').textContent='🌟 エクストラ調査';
+  document.getElementById('people-subhead').textContent='44人をクリアした探偵への特別調査！新しい29人にちょうせん！';
+  renderPeopleGrid(EXTRA_PEOPLE_LIST);
+  showScreen('people-screen');
+}
+function buildExtraCard(){
+  const area=document.getElementById('mix-card-area');if(!area||!EXTRA_PEOPLE_LIST.length)return;
+  const open=extraUnlocked(),done=extraClearedCount();
+  const card=document.createElement('div');
+  card.className='mix-card '+(open?'':'mix-locked');
+  card.id='extra-card';
+  card.innerHTML=`<div class="mix-card-icon">🌟</div><div class="mix-card-body"><div class="mix-card-title">エクストラ調査（新しい${EXTRA_PEOPLE_LIST.length}人）</div><div class="mix-card-desc">44人全員をクリアすると開く特別ステージ</div></div><div class="mix-card-badge ${open?'mix-badge-ok':'mix-badge-locked'}">${open?'✅ 解禁ずみ':`🔒 あと${PEOPLE.length-done}人クリア`}</div>`;
+  card.onclick=()=>showExtraPeople();
+  area.appendChild(card);
+}
+
 const ERA_PERIOD={
   '古代':'〜710年',
   '奈良':'710〜794年',
@@ -1879,6 +1904,7 @@ function buildEraList(){
   });
   // ミックスカード描画
   buildMixCard();
+  buildExtraCard();
 }
 
 function buildHistoryEraList(){
@@ -1966,8 +1992,8 @@ function gaugeColor(pct){
   return '#f06464';
 }
 
-function renderPeopleGrid(){
-  const list=currentEraFilter?PEOPLE.filter(p=>p.era===currentEraFilter):PEOPLE;
+function renderPeopleGrid(forceList){
+  const list=forceList||(currentEraFilter?PEOPLE.filter(p=>p.era===currentEraFilter):PEOPLE);
   const grid=document.getElementById('people-grid');
   grid.innerHTML='';
   list.forEach(p=>{
@@ -2028,13 +2054,13 @@ function startEraQuiz(eraId,isReview=false,reviewQs=null,fromSavedReview=false){
 }
 
 function startQuiz(personId,isReview=false,reviewQs=null,fromSavedReview=false){
-  const person=PEOPLE.find(p=>p.id===personId);
+  const person=PEOPLE_ALL.find(p=>p.id===personId);
   if(!person){showToast('人物データが見つかりません');return;}
   let questions;
   if(isReview&&reviewQs){
     questions=reviewQs.map(q=>shuffleChoices(q)).sort(()=>Math.random()-.5);
   } else {
-    const pool=QUESTIONS.filter(q=>q.personId===personId);
+    const pool=[...QUESTIONS,...EXTRA_QUESTIONS_LIST].filter(q=>q.personId===personId);
     questions=[...pool].sort(()=>Math.random()-.5).slice(0,Math.min(5,pool.length)).map(q=>shuffleChoices(q));
   }
   if(!questions.length){showToast('この人物の問題は準備中です');return;}
@@ -2366,12 +2392,12 @@ function buildCollection(){
 
   const query=(document.getElementById('coll-search')?.value||'').trim();
   buildCollEraResults(query);
-  let list=PEOPLE;
-  if(collFilter==='解放ずみ') list=PEOPLE.filter(p=>personSave(p.id).unlocked);
-  else if(collFilter==='未解放') list=PEOPLE.filter(p=>!personSave(p.id).unlocked);
-  else if(collFilter==='調べた') list=PEOPLE.filter(p=>(save.researchedPeople||[]).includes(p.id));
-  else if(collFilter==='まだ調べてない') list=PEOPLE.filter(p=>!(save.researchedPeople||[]).includes(p.id));
-  else if(collFilter!=='すべて') list=PEOPLE.filter(p=>p.era===collFilter);
+  let list=PEOPLE_ALL;
+  if(collFilter==='解放ずみ') list=PEOPLE_ALL.filter(p=>personSave(p.id).unlocked);
+  else if(collFilter==='未解放') list=PEOPLE_ALL.filter(p=>!personSave(p.id).unlocked);
+  else if(collFilter==='調べた') list=PEOPLE_ALL.filter(p=>(save.researchedPeople||[]).includes(p.id));
+  else if(collFilter==='まだ調べてない') list=PEOPLE_ALL.filter(p=>!(save.researchedPeople||[]).includes(p.id));
+  else if(collFilter!=='すべて') list=PEOPLE_ALL.filter(p=>p.era===collFilter);
   if(query)list=list.filter(p=>(p.name+p.kana+p.hint+p.era).includes(query));
 
   const grid=document.getElementById('coll-grid');
@@ -2430,7 +2456,7 @@ function buildPersonEraLinks(p){
   });
 }
 function openModal(personId){
-  const p=PEOPLE.find(x=>x.id===personId);
+  const p=PEOPLE_ALL.find(x=>x.id===personId);
   const ps=personSave(personId);
   const pct=ps.total>0?Math.round(ps.correct/ps.total*100):0;
   const color=gaugeColor(pct);
@@ -2444,7 +2470,7 @@ function openModal(personId){
   buildPersonEraLinks(p);
   buildModalLinks(p);
   // その人物のクイズデータから、人物について知るための事実を幅広く表示する。
-  const personQuestions=QUESTIONS.filter(q=>q.personId===personId&&Array.isArray(q.choices)&&q.choices[q.answer]);
+  const personQuestions=[...QUESTIONS,...EXTRA_QUESTIONS_LIST].filter(q=>q.personId===personId&&Array.isArray(q.choices)&&q.choices[q.answer]);
   const factsEl=document.getElementById('modal-facts');
   factsEl.innerHTML='';
   const factCount=Math.min(6,personQuestions.length);
