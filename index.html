@@ -1468,7 +1468,7 @@ html{font-size:17px}
     <input class="search-box" id="coll-search" type="search" placeholder="人物・時代を探す（例：織田、江戸）" aria-label="人物と時代を検索">
     <div class="coll-era-results" id="coll-era-results"></div>
     <div class="badge-area" id="badge-area"></div>
-    <div class="coll-filter" id="coll-filter"></div>
+    <div id="coll-era-summary"></div><div class="coll-filter" id="coll-filter"></div>
     <div class="coll-grid" id="coll-grid"></div>
   </div>
 
@@ -1498,7 +1498,7 @@ html{font-size:17px}
     <section class="modal-facts-section"><h3 class="modal-section-title">つながりメモ</h3><div id="modal-date"></div>
       <div class="chip-label">年代順の前後の人物</div><div class="chip-row" id="modal-neighbors"></div></section>
     <section class="modal-facts-section"><h3 class="modal-section-title">同じ時代の人物</h3><div class="chip-row" id="modal-same-era"></div>
-      <div class="chip-label">関連することば（探偵ファイル）</div><div class="chip-row" id="modal-words"></div></section>
+      <div class="chip-label">つながりのある人物</div><div class="chip-row" id="modal-related-people"></div><div class="chip-label">関連することば（探偵ファイル）</div><div class="chip-row" id="modal-words"></div></section>
     <section class="modal-facts-section" aria-labelledby="modal-facts-title">
       <h3 class="modal-section-title" id="modal-facts-title">この人物をもっと知ろう</h3>
       <div class="modal-facts" id="modal-facts"></div>
@@ -2378,6 +2378,13 @@ function buildCollection(){
   document.getElementById('coll-mastered-count').textContent=allPS.filter(x=>x.ps.cleared>=5).length;
   document.getElementById('coll-total-clear').textContent=allPS.reduce((s,x)=>s+x.ps.cleared,0);
 
+  const sumHost=document.getElementById('coll-era-summary');
+  if(sumHost){sumHost.innerHTML='<div class="chip-label">時代ごとの理解度（クリアした人数と正答率）</div>'+ERA_ORDER.map(era=>{
+    const ps=PEOPLE_ALL.filter(x=>x.era===era).map(x=>personSave(x.id));
+    const cleared=ps.filter(x=>x.cleared>0).length,total=ps.reduce((a,x)=>a+x.total,0),correct=ps.reduce((a,x)=>a+x.correct,0);
+    const pct=total?Math.round(correct/total*100):0;
+    return `<div class="gauge-row"><div class="gauge-label" style="min-width:64px">${era}</div><div class="gauge-bar-wrap"><div class="gauge-bar" style="width:${pct}%;background:${gaugeColor(pct)}"></div></div><div class="gauge-pct">${cleared}/${ps.length}人・${total?pct+'%':'まだ'}</div></div>`;
+  }).join('');}
   const filters=['すべて','解放ずみ','未解放','調べた','まだ調べてない',...ERA_ORDER];
   buildBadges();
   const fEl=document.getElementById('coll-filter');
@@ -2618,7 +2625,10 @@ function buildModalLinks(p){
   if(idx>=0&&idx<byYear.length-1)neighbors.push(personChip(byYear[idx+1]));
   fillChips(document.getElementById('modal-neighbors'),neighbors,'前後の人物はいません。');
   fillChips(document.getElementById('modal-same-era'),
-    PEOPLE.filter(x=>x.era===p.era&&x.id!==p.id).map(personChip),'同じ時代の人物はいません。');
+    PEOPLE_ALL.filter(x=>x.era===p.era&&x.id!==p.id).map(personChip),'同じ時代の人物はいません。');
+  const myUnits=PERSON_ERA_LINKS[p.id]||[];
+  const relatedPeople=PEOPLE_ALL.filter(x=>x.id!==p.id&&((PERSON_ERA_LINKS[x.id]||[]).some(u=>myUnits.includes(u))||(!myUnits.length&&x.era===p.era))).slice(0,8);
+  fillChips(document.getElementById('modal-related-people'),relatedPeople.map(personChip),'つながりのある人物は準備中です。');
   fillChips(document.getElementById('modal-words'),
     WORDS.filter(w=>(w.people||[]).includes(p.id)).map(wordChip),'関連することばは準備中です。');
 }
@@ -2627,7 +2637,7 @@ function buildPersonResultLinks(person){
   const box=document.createElement('div');box.className='result-links';
   const title=document.createElement('div');title.className='chip-label';title.textContent='つながりをたどろう';box.appendChild(title);
   const row=document.createElement('div');row.className='chip-row';
-  PEOPLE.filter(x=>x.era===person.era&&x.id!==person.id).slice(0,6).forEach(x=>row.appendChild(personChip(x)));
+  PEOPLE_ALL.filter(x=>x.era===person.era&&x.id!==person.id).slice(0,6).forEach(x=>row.appendChild(personChip(x)));
   WORDS.filter(w=>(w.people||[]).includes(person.id)).slice(0,6).forEach(w=>row.appendChild(wordChip(w)));
   box.appendChild(row);host.appendChild(box);
 }
